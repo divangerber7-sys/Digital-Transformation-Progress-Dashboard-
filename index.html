@@ -1,0 +1,704 @@
+
+<style>
+  .dt { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .dt-hdr { background: #0d1f3c; padding: 14px 18px 12px; display: flex; align-items: flex-start; justify-content: space-between; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; }
+  .dt-org { font-size: 10px; letter-spacing: 0.18em; color: #4a8cdc; font-family: var(--font-mono); margin-bottom: 2px; }
+  .dt-title { font-size: 14px; font-weight: 500; color: #e8f0fa; }
+  .dt-sub { font-size: 10px; color: #4a6080; font-family: var(--font-mono); margin-top: 2px; }
+  .dt-hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .live-badge { display: flex; align-items: center; gap: 5px; font-size: 10px; font-family: var(--font-mono); color: #1D9E75; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+  .kpi-bar { display: grid; grid-template-columns: repeat(6,1fr); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .kpi-cell { padding: 10px 12px; border-right: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; gap: 3px; }
+  .kpi-cell:last-child { border-right: none; }
+  .kc-lbl { font-size: 10px; color: var(--color-text-secondary); font-family: var(--font-mono); }
+  .kc-val { font-size: 20px; font-weight: 500; line-height: 1.1; }
+  .kc-sub { font-size: 10px; font-family: var(--font-mono); }
+  .cg { color: #0F6E56; } .ca { color: #854F0B; } .cr { color: #791F1F; }
+  .cb { color: #0C447C; } .cp { color: #3C3489; }
+  .du { color: #1D9E75; } .dd { color: #A32D2D; } .dw { color: #BA7517; }
+
+  .tab-bar { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .tab-btn { padding: 9px 14px; font-size: 11px; font-family: var(--font-mono); color: var(--color-text-secondary); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; letter-spacing: 0.07em; transition: color 0.15s; white-space: nowrap; }
+  .tab-btn:hover { color: var(--color-text-primary); }
+  .tab-btn.active { color: #185fa5; border-bottom-color: #185fa5; }
+
+  .pane { display: none; padding: 13px 14px; }
+  .pane.active { display: block; }
+
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .g21 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
+  .g12 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+  .mb10 { margin-bottom: 10px; }
+
+  .card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 11px 13px; }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .card-title { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); letter-spacing: 0.1em; }
+  .pill { font-size: 9px; font-family: var(--font-mono); padding: 2px 7px; border-radius: var(--border-radius-md); }
+  .pg { background: #EAF3DE; color: #3B6D11; }
+  .pa { background: #FAEEDA; color: #854F0B; }
+  .pr { background: #FCEBEB; color: #A32D2D; }
+  .pb { background: #E6F1FB; color: #185FA5; }
+  .pp { background: #EEEDFE; color: #534AB7; }
+
+  .prog-item { padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .prog-item:last-child { border-bottom: none; }
+  .prog-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .prog-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); }
+  .prog-pct { font-size: 11px; font-family: var(--font-mono); font-weight: 500; }
+  .prog-track { height: 5px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+  .prog-fill { height: 100%; border-radius: 3px; }
+  .prog-meta { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .cap-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .cap-row:last-child { border-bottom: none; }
+  .cap-name { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .cap-bar-wrap { width: 80px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+  .cap-bar { height: 100%; border-radius: 2px; }
+  .cap-level { font-size: 10px; font-family: var(--font-mono); min-width: 28px; text-align: right; }
+
+  .milestone-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .milestone-row:last-child { border-bottom: none; }
+  .ms-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+  .ms-g { background: #EAF3DE; color: #3B6D11; }
+  .ms-a { background: #FAEEDA; color: #854F0B; }
+  .ms-r { background: #FCEBEB; color: #A32D2D; }
+  .ms-b { background: #E6F1FB; color: #185FA5; }
+  .ms-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .ms-meta { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); margin-top: 1px; }
+
+  .val-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .val-row:last-child { border-bottom: none; }
+  .val-label { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .val-track { width: 70px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+  .val-fill { height: 100%; border-radius: 2px; }
+  .val-amount { font-size: 12px; font-family: var(--font-mono); font-weight: 500; min-width: 38px; text-align: right; }
+
+  .risk-item { display: flex; gap: 7px; align-items: flex-start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .risk-item:last-child { border-bottom: none; }
+  .rdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .rd-c { background: #E24B4A; } .rd-h { background: #BA7517; } .rd-m { background: #378ADD; }
+  .risk-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; flex: 1; }
+  .risk-meta { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); margin-top: 1px; }
+
+  .domain-tile { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .domain-label { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .domain-score { font-size: 20px; font-weight: 500; }
+  .domain-bar-wrap { height: 3px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; }
+  .domain-bar { height: 100%; border-radius: 2px; }
+  .domain-delta { font-size: 10px; font-family: var(--font-mono); }
+
+  .roadmap-item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .roadmap-item:last-child { border-bottom: none; }
+  .rm-q { font-size: 10px; font-family: var(--font-mono); background: #EEEDFE; color: #534AB7; padding: 2px 7px; border-radius: var(--border-radius-md); min-width: 44px; text-align: center; flex-shrink: 0; margin-top: 1px; }
+  .rm-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .rm-desc { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); margin-top: 2px; }
+  .rm-status { font-size: 9px; font-family: var(--font-mono); padding: 2px 6px; border-radius: var(--border-radius-md); flex-shrink: 0; white-space: nowrap; margin-top: 1px; }
+
+  .workforce-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .workforce-row:last-child { border-bottom: none; }
+  .wf-label { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .wf-val { font-size: 12px; font-family: var(--font-mono); font-weight: 500; min-width: 48px; text-align: right; }
+  .wf-delta { font-size: 10px; font-family: var(--font-mono); min-width: 40px; text-align: right; }
+
+  .dt-footer { border-top: 0.5px solid var(--color-border-tertiary); padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+  .footer-meta b { color: var(--color-text-primary); font-weight: 500; }
+  .slabel { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-secondary); letter-spacing: 0.1em; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">MedRetail Group South Africa Digital Transformation Progress Dashboard — Q2 FY2025. Tracks programme delivery, digital capability maturity, customer outcomes, workforce readiness, technology enablement, and strategic roadmap across the enterprise transformation portfolio.</h2>
+
+<div class="dt">
+
+  <div class="dt-hdr">
+    <div>
+      <div class="dt-org">MedRetail Group South Africa</div>
+      <div class="dt-title">Digital Transformation Progress Dashboard</div>
+      <div class="dt-sub">Q2 FY2025 &nbsp;·&nbsp; CTO &amp; CDO &nbsp;·&nbsp; ExCo distribution &nbsp;·&nbsp; Restricted</div>
+    </div>
+    <div class="dt-hdr-right">
+      <div class="live-badge"><div class="live-dot"></div>Live telemetry</div>
+      <div style="font-size:10px;font-family:var(--font-mono);color:#4a6080;" id="dt-ts">Loading...</div>
+    </div>
+  </div>
+
+  <div class="kpi-bar">
+    <div class="kpi-cell"><div class="kc-lbl">Overall progress</div><div class="kc-val cp">54<span style="font-size:12px">%</span></div><div class="kc-sub du">↑ +8pp QoQ</div></div>
+    <div class="kpi-cell"><div class="kc-lbl">Portfolio spend</div><div class="kc-val cb">R487M</div><div class="kc-sub dw">of R620M</div></div>
+    <div class="kpi-cell"><div class="kc-lbl">Benefits realised</div><div class="kc-val cg">R61M</div><div class="kc-sub du">↑ +R18M QoQ</div></div>
+    <div class="kpi-cell"><div class="kc-lbl">Programmes on track</div><div class="kc-val cg">2<span style="font-size:12px">/7</span></div><div class="kc-sub dd">2 critical</div></div>
+    <div class="kpi-cell"><div class="kc-lbl">Digital maturity</div><div class="kc-val cb">3.4<span style="font-size:12px">/5</span></div><div class="kc-sub du">↑ +0.3</div></div>
+    <div class="kpi-cell"><div class="kc-lbl">Transform. ROI</div><div class="kc-val cg">2.1<span style="font-size:12px">x</span></div><div class="kc-sub dw">Target 2.5x</div></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="programmes">Programmes</button>
+    <button class="tab-btn" data-tab="capability">Digital capability</button>
+    <button class="tab-btn" data-tab="customer">Customer &amp; commercial</button>
+    <button class="tab-btn" data-tab="workforce">Workforce</button>
+    <button class="tab-btn" data-tab="roadmap">Roadmap</button>
+  </div>
+
+  <div id="pane-overview" class="pane active">
+    <div class="g21 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Transformation programme portfolio</div><div class="pill pa">54% avg completion</div></div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">eCommerce &amp; loyalty replatform</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct cg">84%</div><div class="pill pg">On track</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:84%;background:#1D9E75;"></div></div>
+          <div class="prog-meta"><span>R58M · R50M spent</span><span>CDO · Q3 2025</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">AI &amp; analytics platform</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct cg">72%</div><div class="pill pg">On track</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:72%;background:#1D9E75;"></div></div>
+          <div class="prog-meta"><span>R68M · R54M spent</span><span>CDO · Q2 2025</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">Hybrid cloud migration</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct ca">61%</div><div class="pill pa">At risk</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:61%;background:#EF9F27;"></div></div>
+          <div class="prog-meta"><span>R95M · R71M spent</span><span>VP Infra · Q4 2025</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">DevSecOps transformation</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct ca">55%</div><div class="pill pa">At risk</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:55%;background:#EF9F27;"></div></div>
+          <div class="prog-meta"><span>R42M · R28M spent</span><span>VP Eng · Q1 2026</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">Clinical systems integration</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct ca">47%</div><div class="pill pa">At risk</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:47%;background:#EF9F27;"></div></div>
+          <div class="prog-meta"><span>R47M · R31M spent</span><span>CMIO · Q1 2026</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">ERP modernisation</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct cr">38%</div><div class="pill pr">Critical</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:38%;background:#E24B4A;"></div></div>
+          <div class="prog-meta"><span>R180M · R142M spent</span><span>CTO · Q4 2025</span></div>
+        </div>
+        <div class="prog-item">
+          <div class="prog-top"><div class="prog-name">POS network refresh (650 stores)</div><div style="display:flex;gap:5px;align-items:center;"><div class="prog-pct cr">29%</div><div class="pill pr">Critical</div></div></div>
+          <div class="prog-track"><div class="prog-fill" style="width:29%;background:#E24B4A;"></div></div>
+          <div class="prog-meta"><span>R130M · R61M spent</span><span>VP Retail · Q3 2026</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Digital maturity — by domain</div></div>
+          <div style="position:relative;height:180px;"><canvas id="maturityRadar" role="img" aria-label="Radar chart of digital maturity across 6 domains: eCommerce 4.2, AI 3.8, Cloud 3.4, Clinical 2.8, ERP 2.1, DevSecOps 3.2">eCommerce 4.2 AI 3.8 Cloud 3.4 Clinical 2.8 ERP 2.1 DevSecOps 3.2.</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Benefits realised — R61M of R310M</div><div class="pill pa">20% YTD</div></div>
+          <div class="val-row"><div class="val-label">eComm revenue uplift</div><div class="val-track"><div class="val-fill" style="width:71%;background:#1D9E75;"></div></div><div class="val-amount cg">R22M</div></div>
+          <div class="val-row"><div class="val-label">AI cost avoidance</div><div class="val-track"><div class="val-fill" style="width:58%;background:#1D9E75;"></div></div><div class="val-amount cg">R18M</div></div>
+          <div class="val-row"><div class="val-label">Operational efficiency</div><div class="val-track"><div class="val-fill" style="width:35%;background:#EF9F27;"></div></div><div class="val-amount ca">R11M</div></div>
+          <div class="val-row"><div class="val-label">Cloud savings</div><div class="val-track"><div class="val-fill" style="width:23%;background:#EF9F27;"></div></div><div class="val-amount ca">R7M</div></div>
+          <div class="val-row"><div class="val-label">POS retail uplift</div><div class="val-track"><div class="val-fill" style="width:10%;background:#E24B4A;"></div></div><div class="val-amount cr">R3M</div></div>
+          <div style="height:3px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden;margin-top:8px;"><div style="width:20%;height:100%;background:#534AB7;border-radius:2px;"></div></div>
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);margin-top:3px;">20% of R310M FY target realised</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Top transformation risks</div><div class="pill pr">3 critical</div></div>
+        <div class="risk-item"><div class="rdot rd-c"></div><div><div class="risk-name">ERP go-live Q3 — at risk</div><div class="risk-meta">CTO · Score 20/25 · Board escalated</div></div></div>
+        <div class="risk-item"><div class="rdot rd-c"></div><div><div class="risk-name">POS hardware delay — 14 weeks</div><div class="risk-meta">VP Retail · NCR Voyix breach</div></div></div>
+        <div class="risk-item"><div class="rdot rd-c"></div><div><div class="risk-name">AI governance — 5 ungoverned models</div><div class="risk-meta">CDO · Policy draft · Board action</div></div></div>
+        <div class="risk-item"><div class="rdot rd-h"></div><div><div class="risk-name">Cloud ERP dependency blocking Wave 3</div><div class="risk-meta">VP Infra · Hold active</div></div></div>
+        <div class="risk-item"><div class="rdot rd-h"></div><div><div class="risk-name">POPIA — loyalty data retention gap</div><div class="risk-meta">GRC · Regulator engaged</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Portfolio spend vs budget</div></div>
+        <div style="position:relative;height:160px;"><canvas id="spendChart" role="img" aria-label="Horizontal bar chart comparing spend to budget across 7 programmes">ERP 142 of 180 Cloud 71 of 95 AI 54 of 68 DevSecOps 28 of 42 POS 61 of 130 eComm 50 of 58 Clinical 31 of 47 million rand.</canvas></div>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#CECBF6;"></span>Budget</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#534AB7;"></span>Spend</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Transformation ROI by programme</div></div>
+        <div class="val-row"><div class="val-label">eCommerce &amp; loyalty</div><div class="val-track"><div class="val-fill" style="width:84%;background:#1D9E75;"></div></div><div class="val-amount cg">4.2x</div></div>
+        <div class="val-row"><div class="val-label">AI &amp; analytics</div><div class="val-track"><div class="val-fill" style="width:76%;background:#1D9E75;"></div></div><div class="val-amount cg">3.8x</div></div>
+        <div class="val-row"><div class="val-label">DevSecOps</div><div class="val-track"><div class="val-fill" style="width:42%;background:#378ADD;"></div></div><div class="val-amount cb">2.1x</div></div>
+        <div class="val-row"><div class="val-label">Cloud migration</div><div class="val-track"><div class="val-fill" style="width:34%;background:#EF9F27;"></div></div><div class="val-amount ca">1.7x</div></div>
+        <div class="val-row"><div class="val-label">Clinical integration</div><div class="val-track"><div class="val-fill" style="width:28%;background:#EF9F27;"></div></div><div class="val-amount ca">1.4x</div></div>
+        <div class="val-row"><div class="val-label">ERP modernisation</div><div class="val-track"><div class="val-fill" style="width:18%;background:#E24B4A;"></div></div><div class="val-amount cr">0.9x</div></div>
+        <div class="val-row"><div class="val-label">POS refresh</div><div class="val-track"><div class="val-fill" style="width:14%;background:#E24B4A;"></div></div><div class="val-amount cr">0.7x</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-programmes" class="pane">
+    <div class="g2 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Programme delivery milestones</div><div class="pill pr">5 overdue</div></div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">ERP UAT Phase 2 sign-off</div><div class="ms-meta">Due: Apr 2025 · Overdue 6 weeks · CTO</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-r"><i class="ti ti-x" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">POS Gauteng rollout — stores 1–120</div><div class="ms-meta">Due: May 2025 · Overdue 3 weeks · VP Retail</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-a"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">Cloud wave 3 cut-over — prod workloads</div><div class="ms-meta">Due: Jun 2025 · On watch · VP Infra</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-a"><i class="ti ti-clock" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">AI platform — Rx engine v2 go-live</div><div class="ms-meta">Due: Jun 2025 · On track · CDO</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">eCommerce SIT complete</div><div class="ms-meta">Completed: May 2025 · On time</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">DevSecOps SAST pipeline integrated</div><div class="ms-meta">Completed: Apr 2025 · 2 weeks early</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-g"><i class="ti ti-check" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">Loyalty replatform — UAT signed off</div><div class="ms-meta">Completed: Mar 2025 · On time</div></div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-icon ms-b"><i class="ti ti-calendar" aria-hidden="true" style="font-size:11px;"></i></div>
+          <div><div class="ms-name">Clinical HL7 FHIR — 120 facilities</div><div class="ms-meta">Due: Sep 2025 · Planning · CMIO</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Quarterly completion velocity</div></div>
+        <div style="position:relative;height:180px;"><canvas id="velocityChart" role="img" aria-label="Stacked bar chart showing quarterly completion progress across all 7 programmes from Q1 FY2024 to Q2 FY2025">Portfolio average completion rose from 8% in Q1 FY2024 to 54% in Q2 FY2025.</canvas></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;"></span>On track</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#EF9F27;"></span>At risk</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#E24B4A;"></span>Critical</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Cross-programme dependencies</div></div>
+        <div class="risk-item"><div class="rdot rd-c"></div><div><div class="risk-name">ERP → Cloud Wave 3</div><div class="risk-meta">Data layer must migrate first — blocking</div></div></div>
+        <div class="risk-item"><div class="rdot rd-h"></div><div><div class="risk-name">AI platform → ERP data feeds</div><div class="risk-meta">Real-time pipeline dependency — high</div></div></div>
+        <div class="risk-item"><div class="rdot rd-h"></div><div><div class="risk-name">POS → eCommerce loyalty sync</div><div class="risk-meta">API contract required — high</div></div></div>
+        <div class="risk-item"><div class="rdot rd-h"></div><div><div class="risk-name">Clinical → AI patient data</div><div class="risk-meta">ML training dependency — high</div></div></div>
+        <div class="risk-item"><div class="rdot rd-m"></div><div><div class="risk-name">DevSecOps → all programmes</div><div class="risk-meta">Shared CI/CD pipeline — enables</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Budget variance by programme</div></div>
+        <div class="val-row"><div class="val-label">ERP modernisation</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#791F1F;">+R28M</div><div class="pill pr" style="margin-left:4px;">Over</div></div>
+        <div class="val-row"><div class="val-label">DevSecOps</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#854F0B;">+R1M</div><div class="pill pa" style="margin-left:4px;">Slight</div></div>
+        <div class="val-row"><div class="val-label">Clinical integration</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#854F0B;">+R2M</div><div class="pill pa" style="margin-left:4px;">Slight</div></div>
+        <div class="val-row"><div class="val-label">POS refresh</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#854F0B;">+R8M</div><div class="pill pa" style="margin-left:4px;">Vendor</div></div>
+        <div class="val-row"><div class="val-label">Cloud migration</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#0F6E56;">-R4M</div><div class="pill pg" style="margin-left:4px;">Under</div></div>
+        <div class="val-row"><div class="val-label">AI &amp; analytics</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#0F6E56;">-R2M</div><div class="pill pg" style="margin-left:4px;">Under</div></div>
+        <div class="val-row"><div class="val-label">eCommerce &amp; loyalty</div><div style="font-size:12px;font-family:var(--font-mono);font-weight:500;color:#0F6E56;">-R1M</div><div class="pill pg" style="margin-left:4px;">Under</div></div>
+        <div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;font-weight:500;color:var(--color-text-primary);">Total portfolio variance</span>
+          <span style="font-size:14px;font-weight:500;color:#791F1F;font-family:var(--font-mono);">+R42M</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div class="card-title">FTE deployment by programme</div></div>
+        <div style="position:relative;height:180px;"><canvas id="fteChart" role="img" aria-label="Horizontal bar chart showing FTE count by transformation programme">ERP 68 Cloud 32 AI 28 DevSecOps 24 POS 36 eComm 18 Clinical 20 FTEs.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-capability" class="pane">
+    <div class="g2 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Digital capability maturity — all domains</div><div class="pill pb">Level 1–5 scale</div></div>
+        <div class="cap-row"><div class="cap-name">eCommerce &amp; digital commerce</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:84%;background:#1D9E75;"></div></div><div class="cap-level cg">4.2</div></div>
+        <div class="cap-row"><div class="cap-name">AI &amp; machine learning</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:76%;background:#1D9E75;"></div></div><div class="cap-level cg">3.8</div></div>
+        <div class="cap-row"><div class="cap-name">Data &amp; analytics</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:72%;background:#1D9E75;"></div></div><div class="cap-level cg">3.6</div></div>
+        <div class="cap-row"><div class="cap-name">DevSecOps &amp; engineering</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:64%;background:#378ADD;"></div></div><div class="cap-level cb">3.2</div></div>
+        <div class="cap-row"><div class="cap-name">Cloud &amp; infrastructure</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:68%;background:#378ADD;"></div></div><div class="cap-level cb">3.4</div></div>
+        <div class="cap-row"><div class="cap-name">Cyber &amp; security</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:70%;background:#378ADD;"></div></div><div class="cap-level cb">3.5</div></div>
+        <div class="cap-row"><div class="cap-name">Customer experience technology</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:78%;background:#1D9E75;"></div></div><div class="cap-level cg">3.9</div></div>
+        <div class="cap-row"><div class="cap-name">Clinical technology</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:56%;background:#EF9F27;"></div></div><div class="cap-level ca">2.8</div></div>
+        <div class="cap-row"><div class="cap-name">Governance &amp; risk tech</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:68%;background:#378ADD;"></div></div><div class="cap-level cb">3.4</div></div>
+        <div class="cap-row"><div class="cap-name">AI governance maturity</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:64%;background:#EF9F27;"></div></div><div class="cap-level ca">3.2</div></div>
+        <div class="cap-row"><div class="cap-name">Supply chain technology</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:72%;background:#378ADD;"></div></div><div class="cap-level cb">3.6</div></div>
+        <div class="cap-row"><div class="cap-name">ERP &amp; core systems</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:42%;background:#E24B4A;"></div></div><div class="cap-level cr">2.1</div></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Capability maturity radar</div></div>
+          <div style="position:relative;height:220px;"><canvas id="capRadar" role="img" aria-label="Radar chart of capability maturity across 8 domains ranging from 2.1 to 4.2 out of 5">Capability radar: eCommerce 4.2 AI 3.8 CX 3.9 Cloud 3.4 Cyber 3.5 DevSecOps 3.2 Clinical 2.8 ERP 2.1.</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Capability gap vs target level 4</div></div>
+          <div style="position:relative;height:130px;"><canvas id="gapChart" role="img" aria-label="Gap chart showing difference between current and target maturity level 4 across 6 key domains">Gaps: ERP 1.9 Clinical 1.2 AI gov 0.8 DevSecOps 0.8 Cloud 0.6 CX 0.1.</canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Platform rationalisation</div><div class="pill pb">18 tracked</div></div>
+        <div style="position:relative;height:120px;"><canvas id="platChart" role="img" aria-label="Donut chart: 8 retain 4 consolidate 3 replace 3 retire">8 retain 4 consolidate 3 replace 3 retire.</canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;"></span>Retain 8</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#378ADD;"></span>Consolidate 4</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#EF9F27;"></span>Replace 3</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#E24B4A;"></span>Retire 3</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Engineering DORA metrics</div><div class="pill pg">Improving</div></div>
+        <div class="val-row"><div class="val-label">Lead time for changes</div><div class="val-amount cg">2.1d</div><div class="pill pg" style="margin-left:4px;">✓ &lt;3d</div></div>
+        <div class="val-row"><div class="val-label">Deployment frequency</div><div class="val-amount cg">4.1×/wk</div><div class="pill pg" style="margin-left:4px;">✓ ≥3</div></div>
+        <div class="val-row"><div class="val-label">Change failure rate</div><div class="val-amount cg">4.2%</div><div class="pill pg" style="margin-left:4px;">✓ &lt;5%</div></div>
+        <div class="val-row"><div class="val-label">Mean time to restore</div><div class="val-amount ca">38m</div><div class="pill pa" style="margin-left:4px;">✗ &lt;30m</div></div>
+        <div class="val-row"><div class="val-label">SAST coverage</div><div class="val-amount ca">61%</div><div class="pill pa" style="margin-left:4px;">✗ 100%</div></div>
+        <div class="val-row"><div class="val-label">Test automation</div><div class="val-amount cb">74%</div><div class="pill pb" style="margin-left:4px;">↑ +8pp</div></div>
+        <div class="val-row"><div class="val-label">Sprint velocity</div><div class="val-amount cg">82pts</div><div class="pill pg" style="margin-left:4px;">↑ +11%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Technology debt tracker</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:var(--color-text-primary);">Total tech debt</span><span style="font-size:18px;font-weight:500;color:#854F0B;font-family:var(--font-mono);">R42M</span></div>
+          <div style="height:4px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden;"><div style="width:68%;height:100%;background:#EF9F27;border-radius:2px;"></div></div>
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);">↓ R5M vs Q1 — target R20M by FY end</div>
+        </div>
+        <div style="border-top:0.5px solid var(--color-border-tertiary);margin-top:8px;padding-top:8px;">
+          <div class="val-row"><div class="val-label">Legacy ERP tech debt</div><div class="val-amount cr">R18M</div></div>
+          <div class="val-row"><div class="val-label">POS firmware debt</div><div class="val-amount ca">R9M</div></div>
+          <div class="val-row"><div class="val-label">Cloud config drift</div><div class="val-amount ca">R7M</div></div>
+          <div class="val-row"><div class="val-label">API deprecations</div><div class="val-amount cb">R5M</div></div>
+          <div class="val-row"><div class="val-label">Test coverage gaps</div><div class="val-amount cg">R3M</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-customer" class="pane">
+    <div class="g21 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Customer &amp; commercial digital outcomes</div><div class="pill pg">4 on target</div></div>
+        <div style="position:relative;height:200px;"><canvas id="customerChart" role="img" aria-label="Bar chart of customer digital KPIs showing actuals vs targets">eCommerce uplift R22M vs R20M target, loyalty 2.8M vs 2.5M, churn 2.4% vs 2%, script adherence 11% vs 8%, digital share 28% vs 35%.</canvas></div>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;"></span>Actual</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#CECBF6;"></span>Target</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Loyalty platform metrics</div></div>
+          <div class="val-row"><div class="val-label">Active members</div><div class="val-amount cg">2.8M</div></div>
+          <div class="val-row"><div class="val-label">Member growth (QoQ)</div><div class="val-amount cg">+33%</div></div>
+          <div class="val-row"><div class="val-label">Avg basket uplift</div><div class="val-amount cg">+R47</div></div>
+          <div class="val-row"><div class="val-label">AI personalisation uplift</div><div class="val-amount cg">+14%</div></div>
+          <div class="val-row"><div class="val-label">Digital redemption rate</div><div class="val-amount cb">68%</div></div>
+          <div class="val-row"><div class="val-label">App NPS</div><div class="val-amount cg">62</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">AI commercial value</div></div>
+          <div class="val-row"><div class="val-label">Rx recommendation</div><div class="val-track"><div class="val-fill" style="width:86%;background:#1D9E75;"></div></div><div class="val-amount cg">R14M</div></div>
+          <div class="val-row"><div class="val-label">Churn prevention</div><div class="val-track"><div class="val-fill" style="width:75%;background:#1D9E75;"></div></div><div class="val-amount cg">R12M</div></div>
+          <div class="val-row"><div class="val-label">Demand forecast</div><div class="val-track"><div class="val-fill" style="width:53%;background:#378ADD;"></div></div><div class="val-amount cb">R8M</div></div>
+          <div class="val-row"><div class="val-label">Fraud detection</div><div class="val-track"><div class="val-fill" style="width:33%;background:#378ADD;"></div></div><div class="val-amount cb">R5M</div></div>
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);margin-top:6px;">Total AI value: R39M of R98M FY target</div>
+        </div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">eCommerce performance trend</div></div>
+        <div style="position:relative;height:140px;"><canvas id="ecommChart" role="img" aria-label="Line chart showing eCommerce revenue trend over 6 quarters rising from R8M to R22M">eCommerce revenue Q1 FY2024 8M to Q2 FY2025 22M.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Pharmacy digital outcomes</div></div>
+        <div class="val-row"><div class="val-label">Script adherence uplift</div><div class="val-amount cg">+11%</div></div>
+        <div class="val-row"><div class="val-label">Digital Rx submissions</div><div class="val-amount cg">38%</div></div>
+        <div class="val-row"><div class="val-label">Clinical AI impact (paused)</div><div class="val-amount cr">Suspended</div></div>
+        <div class="val-row"><div class="val-label">Dispensing automation</div><div class="val-amount cb">62%</div></div>
+        <div class="val-row"><div class="val-label">Patient portal adoption</div><div class="val-amount ca">29%</div></div>
+        <div class="val-row"><div class="val-label">Repeat Rx digital rate</div><div class="val-amount cg">54%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Customer experience scores</div></div>
+        <div class="val-row"><div class="val-label">App CSAT</div><div class="val-track"><div class="val-fill" style="width:82%;background:#1D9E75;"></div></div><div class="val-amount cg">4.1/5</div></div>
+        <div class="val-row"><div class="val-label">eCommerce CSAT</div><div class="val-track"><div class="val-fill" style="width:84%;background:#1D9E75;"></div></div><div class="val-amount cg">4.2/5</div></div>
+        <div class="val-row"><div class="val-label">Pharmacy tech CSAT</div><div class="val-track"><div class="val-fill" style="width:76%;background:#378ADD;"></div></div><div class="val-amount cb">3.8/5</div></div>
+        <div class="val-row"><div class="val-label">Support ops CSAT</div><div class="val-track"><div class="val-fill" style="width:72%;background:#EF9F27;"></div></div><div class="val-amount ca">3.6/5</div></div>
+        <div class="val-row"><div class="val-label">Net Promoter Score</div><div class="val-track"><div class="val-fill" style="width:62%;background:#378ADD;"></div></div><div class="val-amount cb">62</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-workforce" class="pane">
+    <div class="g2 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Digital skills &amp; readiness</div></div>
+        <div class="slabel">workforce digital literacy — by function</div>
+        <div class="workforce-row"><div class="wf-label">Technology &amp; engineering</div><div class="wf-val cg">87%</div><div class="wf-delta du">↑ +12%</div></div>
+        <div class="workforce-row"><div class="wf-label">Data &amp; analytics</div><div class="wf-val cg">82%</div><div class="wf-delta du">↑ +9%</div></div>
+        <div class="workforce-row"><div class="wf-label">eCommerce &amp; marketing</div><div class="wf-val cg">79%</div><div class="wf-delta du">↑ +14%</div></div>
+        <div class="workforce-row"><div class="wf-label">Pharmacy operations</div><div class="wf-val cb">68%</div><div class="wf-delta du">↑ +8%</div></div>
+        <div class="workforce-row"><div class="wf-label">Supply chain</div><div class="wf-val cb">64%</div><div class="wf-delta du">↑ +11%</div></div>
+        <div class="workforce-row"><div class="wf-label">Clinical services</div><div class="wf-val ca">52%</div><div class="wf-delta du">↑ +6%</div></div>
+        <div class="workforce-row"><div class="wf-label">Store operations (650)</div><div class="wf-val ca">49%</div><div class="wf-delta du">↑ +7%</div></div>
+        <div class="workforce-row"><div class="wf-label">Finance</div><div class="wf-val ca">44%</div><div class="wf-delta dw">→ flat</div></div>
+        <div class="workforce-row"><div class="wf-label">Human resources</div><div class="wf-val cr">38%</div><div class="wf-delta dd">↓ -4%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Transformation talent overview</div></div>
+        <div style="position:relative;height:160px;"><canvas id="talentChart" role="img" aria-label="Donut chart showing 214 FTEs deployed across transformation programmes by category">Internal 142 SI partner 48 contract 24 FTEs.</canvas></div>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#534AB7;"></span>Internal 142</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;"></span>SI partner 48</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:8px;height:8px;border-radius:2px;background:#EF9F27;"></span>Contract 24</span>
+        </div>
+        <div class="slabel" style="margin-top:10px;">key capability gaps — hiring priority</div>
+        <div class="workforce-row"><div class="wf-label">AI / ML engineers</div><div class="wf-val cr">8 open</div><div class="pill pr">Critical</div></div>
+        <div class="workforce-row"><div class="wf-label">DevSecOps engineers</div><div class="wf-val cr">5 open</div><div class="pill pr">Critical</div></div>
+        <div class="workforce-row"><div class="wf-label">Cloud architects</div><div class="wf-val ca">4 open</div><div class="pill pa">High</div></div>
+        <div class="workforce-row"><div class="wf-label">Data engineers</div><div class="wf-val ca">6 open</div><div class="pill pa">High</div></div>
+        <div class="workforce-row"><div class="wf-label">Clinical informatics</div><div class="wf-val ca">3 open</div><div class="pill pa">High</div></div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Training &amp; upskilling tracker</div></div>
+        <div class="workforce-row"><div class="wf-label">Staff trained — AI tools</div><div class="wf-val cg">3,840</div></div>
+        <div class="workforce-row"><div class="wf-label">Cloud certifications</div><div class="wf-val cb">142</div></div>
+        <div class="workforce-row"><div class="wf-label">Cyber awareness training</div><div class="wf-val cg">94%</div></div>
+        <div class="workforce-row"><div class="wf-label">DevSecOps training</div><div class="wf-val ca">58%</div></div>
+        <div class="workforce-row"><div class="wf-label">Data literacy programme</div><div class="wf-val ca">61%</div></div>
+        <div class="workforce-row"><div class="wf-label">Agile / product training</div><div class="wf-val cb">72%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Change management readiness</div></div>
+        <div class="cap-row"><div class="cap-name">ERP change readiness</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:42%;background:#E24B4A;"></div></div><div class="cap-level cr">42%</div></div>
+        <div class="cap-row"><div class="cap-name">POS store readiness</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:38%;background:#EF9F27;"></div></div><div class="cap-level ca">38%</div></div>
+        <div class="cap-row"><div class="cap-name">Cloud migration readiness</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:72%;background:#1D9E75;"></div></div><div class="cap-level cg">72%</div></div>
+        <div class="cap-row"><div class="cap-name">AI adoption readiness</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:68%;background:#378ADD;"></div></div><div class="cap-level cb">68%</div></div>
+        <div class="cap-row"><div class="cap-name">Clinical systems readiness</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:55%;background:#EF9F27;"></div></div><div class="cap-level ca">55%</div></div>
+        <div class="cap-row"><div class="cap-name">Leadership digital fluency</div><div class="cap-bar-wrap"><div class="cap-bar" style="width:64%;background:#378ADD;"></div></div><div class="cap-level cb">64%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Workforce digital trend</div></div>
+        <div style="position:relative;height:180px;"><canvas id="wfTrendChart" role="img" aria-label="Line chart showing overall workforce digital literacy rising from 38% in Q1 FY2024 to 62% in Q2 FY2025">Digital literacy 38% to 62% over 6 quarters.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-roadmap" class="pane">
+    <div class="g2 mb10">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Strategic transformation roadmap — FY2025–FY2027</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q1 '25</div><div><div class="rm-name">AI incident playbook ratified</div><div class="rm-desc">Board approved · Jan 2025</div></div><div class="rm-status pg">Done</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q2 '25</div><div><div class="rm-name">eCommerce &amp; loyalty SIT complete</div><div class="rm-desc">CDO · May 2025 · On time</div></div><div class="rm-status pg">Done</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q2 '25</div><div><div class="rm-name">DevSecOps SAST pipeline live</div><div class="rm-desc">Engineering · Apr 2025 · 2wks early</div></div><div class="rm-status pg">Done</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q3 '25</div><div><div class="rm-name">AI ethics policy — board ratification</div><div class="rm-desc">CDO · Jul 2025 · Critical path</div></div><div class="rm-status pr">Blocked</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q3 '25</div><div><div class="rm-name">eCommerce replatform go-live</div><div class="rm-desc">CDO · Final sprint underway</div></div><div class="rm-status pb">Active</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q3 '25</div><div><div class="rm-name">AI Ethics Panel constituted</div><div class="rm-desc">CDO · Aug 2025 · External hire pending</div></div><div class="rm-status pb">Active</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q4 '25</div><div><div class="rm-name">ERP modernisation go-live</div><div class="rm-desc">CTO · Conditional · Health check Jul</div></div><div class="rm-status pa">At risk</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q4 '25</div><div><div class="rm-name">Cloud migration complete</div><div class="rm-desc">VP Infra · Wave 3 on hold (ERP)</div></div><div class="rm-status pa">At risk</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q4 '25</div><div><div class="rm-name">All AI models governed</div><div class="rm-desc">CDO · 5 ungoverned — pathway active</div></div><div class="rm-status pb">Active</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q1 '26</div><div><div class="rm-name">AI governance maturity Level 4</div><div class="rm-desc">CDO · Independent audit Dec 2025</div></div><div class="rm-status pp">Planned</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q2 '26</div><div><div class="rm-name">POS refresh — all 650 stores</div><div class="rm-desc">VP Retail · Revised timeline</div></div><div class="rm-status pa">At risk</div></div>
+        <div class="roadmap-item"><div class="rm-q">Q3 '26</div><div><div class="rm-name">Clinical AI reactivation — governed</div><div class="rm-desc">CMIO · Pending governance pathway</div></div><div class="rm-status pp">Planned</div></div>
+        <div class="roadmap-item"><div class="rm-q">FY27</div><div><div class="rm-name">Full digital transformation complete</div><div class="rm-desc">All programmes delivered · Target 8/10</div></div><div class="rm-status pp">Planned</div></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Transformation timeline view</div></div>
+          <div style="position:relative;height:200px;"><canvas id="ganttChart" role="img" aria-label="Horizontal Gantt-style bar chart showing 7 transformation programme timelines across FY2025 to FY2026">eCommerce Q3 2025 cloud Q4 2025 AI Q2 2025 DevSecOps Q1 2026 ERP Q4 2025 POS Q2 2026 clinical Q1 2026 completion targets.</canvas></div>
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#1D9E75;"></span>On track</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#EF9F27;"></span>At risk</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary);"><span style="width:9px;height:9px;border-radius:2px;background:#E24B4A;"></span>Critical</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Strategic value delivery trajectory</div></div>
+          <div style="position:relative;height:140px;"><canvas id="valueTrajectoryChart" role="img" aria-label="Line chart showing actual and projected cumulative transformation value delivery from Q1 2024 to FY2027">Actual R61M by Q2 2025 rising to projected R310M by FY2026 and R620M by FY2027.</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Roadmap status summary</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div style="background:#EAF3DE;border-radius:var(--border-radius-md);padding:8px 10px;"><div style="font-size:10px;font-family:var(--font-mono);color:#3B6D11;">Completed</div><div style="font-size:22px;font-weight:500;color:#0F6E56;">3</div></div>
+            <div style="background:#E6F1FB;border-radius:var(--border-radius-md);padding:8px 10px;"><div style="font-size:10px;font-family:var(--font-mono);color:#185FA5;">Active</div><div style="font-size:22px;font-weight:500;color:#0C447C;">3</div></div>
+            <div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:8px 10px;"><div style="font-size:10px;font-family:var(--font-mono);color:#854F0B;">At risk</div><div style="font-size:22px;font-weight:500;color:#633806;">4</div></div>
+            <div style="background:#FCEBEB;border-radius:var(--border-radius-md);padding:8px 10px;"><div style="font-size:10px;font-family:var(--font-mono);color:#A32D2D;">Blocked</div><div style="font-size:22px;font-weight:500;color:#791F1F;">1</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dt-footer">
+    <div class="footer-meta">
+      <span>Q2 FY2025</span><span>Programmes: <b>7</b></span><span>Portfolio: <b>R620M</b></span>
+      <span>FTEs: <b>214</b></span><span>Next ExCo: <b>10 Jun 2025</b></span><span>Classification: <b>Restricted</b></span>
+    </div>
+    <button onclick="sendPrompt('What are the most critical actions needed in Q3 FY2025 to get the MGSA digital transformation back on track across all seven programmes?')">Q3 recovery actions ↗</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+document.getElementById('dt-ts').textContent = new Date().toLocaleTimeString('en-ZA') + ' SAST';
+
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.pane').forEach(function(p){ p.classList.remove('active'); });
+    this.classList.add('active');
+    document.getElementById('pane-' + this.getAttribute('data-tab')).classList.add('active');
+  });
+});
+
+var labels6q = ["Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25"];
+var chartOpts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+
+new Chart(document.getElementById('maturityRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['eCommerce','AI','Cloud','Clinical','ERP','DevSecOps'],
+    datasets: [{
+      data: [4.2,3.8,3.4,2.8,2.1,3.2],
+      borderColor: '#534AB7', borderWidth: 1.5,
+      backgroundColor: 'rgba(83,74,183,0.1)',
+      pointBackgroundColor: '#534AB7', pointRadius: 3
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 5, ticks: { font: { size: 9 }, color: '#888780', stepSize: 1, backdropColor: 'transparent' }, pointLabels: { font: { size: 10 }, color: '#888780' }, grid: { color: 'rgba(136,135,128,0.2)' }, angleLines: { color: 'rgba(136,135,128,0.2)' } } } }
+});
+
+new Chart(document.getElementById('spendChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ERP','Cloud','AI','DevSecOps','POS','eComm','Clinical'],
+    datasets: [
+      { label: 'Budget (RM)', data: [180,95,68,42,130,58,47], backgroundColor: '#CECBF6', borderWidth: 0, borderRadius: 2, stack: 'a' },
+      { label: 'Spend (RM)', data: [142,71,54,28,61,50,31], backgroundColor: '#534AB7', borderWidth: 0, borderRadius: 2, stack: 'b' }
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c){ return c.dataset.label + ': R' + c.parsed.x + 'M'; } } } }, scales: { x: { ticks: { font: { size: 10 }, color: '#888780', callback: function(v){ return 'R'+v+'M'; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780' }, grid: { display: false }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('velocityChart'), {
+  type: 'bar',
+  data: {
+    labels: labels6q,
+    datasets: [
+      { label: 'On track', data: [12,18,22,28,32,38], backgroundColor: '#1D9E75', borderWidth: 0, borderRadius: 2, stack: 'a' },
+      { label: 'At risk', data: [8,10,12,14,16,10], backgroundColor: '#EF9F27', borderWidth: 0, borderRadius: 0, stack: 'a' },
+      { label: 'Critical', data: [4,4,4,6,6,6], backgroundColor: '#E24B4A', borderWidth: 0, borderRadius: 0, stack: 'a' }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index' } }, scales: { x: { stacked: true, ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { stacked: true, ticks: { font: { size: 10 }, color: '#888780' }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('fteChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ERP','POS','AI','Cloud','DevSecOps','Clinical','eComm'],
+    datasets: [{ label: 'FTEs', data: [68,36,28,32,24,20,18], backgroundColor: ['#E24B4A','#E24B4A','#1D9E75','#EF9F27','#EF9F27','#EF9F27','#1D9E75'], borderWidth: 0, borderRadius: 2 }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c){ return ' ' + c.parsed.x + ' FTEs'; } } } }, scales: { x: { ticks: { font: { size: 10 }, color: '#888780' }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780' }, grid: { display: false }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('capRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['eCommerce','AI','CX tech','Cloud','Cyber','DevSecOps','Clinical','ERP'],
+    datasets: [
+      { label: 'Current', data: [4.2,3.8,3.9,3.4,3.5,3.2,2.8,2.1], borderColor: '#534AB7', borderWidth: 1.5, backgroundColor: 'rgba(83,74,183,0.1)', pointBackgroundColor: '#534AB7', pointRadius: 3 },
+      { label: 'Target L4', data: [4,4,4,4,4,4,4,4], borderColor: '#D3D1C7', borderWidth: 1, borderDash: [4,3], backgroundColor: 'transparent', pointRadius: 0 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 5, ticks: { font: { size: 9 }, color: '#888780', stepSize: 1, backdropColor: 'transparent' }, pointLabels: { font: { size: 9 }, color: '#888780' }, grid: { color: 'rgba(136,135,128,0.2)' }, angleLines: { color: 'rgba(136,135,128,0.2)' } } } }
+});
+
+new Chart(document.getElementById('gapChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ERP','Clinical','AI gov','DevSecOps','Cloud','CX tech'],
+    datasets: [{ label: 'Gap to Level 4', data: [1.9,1.2,0.8,0.8,0.6,0.1], backgroundColor: ['#E24B4A','#E24B4A','#EF9F27','#EF9F27','#378ADD','#1D9E75'], borderWidth: 0, borderRadius: 2 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c){ return ' Gap: ' + c.parsed.y.toFixed(1) + ' points'; } } } }, scales: { x: { ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { min: 0, max: 2.5, ticks: { font: { size: 10 }, color: '#888780', stepSize: 0.5 }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('platChart'), {
+  type: 'doughnut',
+  data: { labels: ['Retain','Consolidate','Replace','Retire'], datasets: [{ data: [8,4,3,3], backgroundColor: ['#1D9E75','#378ADD','#EF9F27','#E24B4A'], borderWidth: 0, hoverOffset: 3 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('customerChart'), {
+  type: 'bar',
+  data: {
+    labels: ['eComm uplift\n(R M)','Loyalty\n(M members)','Churn red.\n(%)','Script\nadherence (%)','Digital share\n(%)'],
+    datasets: [
+      { label: 'Actual', data: [22,2.8,2.4,11,28], backgroundColor: '#1D9E75', borderWidth: 0, borderRadius: 2 },
+      { label: 'Target', data: [20,2.5,2,8,35], backgroundColor: '#CECBF6', borderWidth: 0, borderRadius: 2 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780' }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('ecommChart'), {
+  type: 'line',
+  data: {
+    labels: labels6q,
+    datasets: [{ label: 'eCommerce revenue (RM)', data: [8,10,12,15,18,22], borderColor: '#1D9E75', borderWidth: 2, pointBackgroundColor: '#1D9E75', pointRadius: [2,2,2,2,2,4], tension: 0.35, fill: true, backgroundColor: 'rgba(29,158,117,0.08)' }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780', callback: function(v){ return 'R'+v+'M'; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('talentChart'), {
+  type: 'doughnut',
+  data: { labels: ['Internal 142','SI partner 48','Contract 24'], datasets: [{ data: [142,48,24], backgroundColor: ['#534AB7','#1D9E75','#EF9F27'], borderWidth: 0, hoverOffset: 3 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('wfTrendChart'), {
+  type: 'line',
+  data: {
+    labels: labels6q,
+    datasets: [{ label: 'Digital literacy %', data: [38,42,46,52,57,62], borderColor: '#534AB7', borderWidth: 2, pointBackgroundColor: '#534AB7', pointRadius: [2,2,2,2,2,4], tension: 0.35, fill: true, backgroundColor: 'rgba(83,74,183,0.08)' }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 10 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { min: 30, max: 80, ticks: { font: { size: 10 }, color: '#888780', callback: function(v){ return v+'%'; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('ganttChart'), {
+  type: 'bar',
+  data: {
+    labels: ['eCommerce','AI platform','Cloud','DevSecOps','ERP','POS','Clinical'],
+    datasets: [
+      { label: 'Elapsed', data: [10,8,7,5,9,4,6], backgroundColor: 'transparent', borderWidth: 0, stack: 'a' },
+      { label: 'Progress', data: [2,4,5,3,3,4,3], backgroundColor: ['#1D9E75','#1D9E75','#EF9F27','#EF9F27','#E24B4A','#E24B4A','#EF9F27'], borderWidth: 0, borderRadius: 2, stack: 'a' }
+    ]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { min: 0, max: 16, ticks: { font: { size: 9 }, color: '#888780', callback: function(v){ var qs = ['Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26','Q2\'26','Q3\'26']; return qs[Math.round(v/2.3)] || ''; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780' }, grid: { display: false }, border: { display: false } } } }
+});
+
+new Chart(document.getElementById('valueTrajectoryChart'), {
+  type: 'line',
+  data: {
+    labels: ["Q1'24","Q2'24","Q3'24","Q4'24","Q1'25","Q2'25","Q3'25","Q4'25","FY26","FY27"],
+    datasets: [
+      { label: 'Actual', data: [8,14,24,36,46,61,null,null,null,null], borderColor: '#1D9E75', borderWidth: 2, pointBackgroundColor: '#1D9E75', pointRadius: [2,2,2,2,2,4,0,0,0,0], tension: 0.35, fill: false },
+      { label: 'Projected', data: [null,null,null,null,null,61,95,140,310,620], borderColor: '#534AB7', borderWidth: 1.5, borderDash: [5,4], pointBackgroundColor: '#534AB7', pointRadius: [0,0,0,0,0,4,2,2,3,4], tension: 0.35, fill: false }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 }, color: '#888780', maxRotation: 0 }, grid: { display: false }, border: { display: false } }, y: { ticks: { font: { size: 10 }, color: '#888780', callback: function(v){ return 'R'+v+'M'; } }, grid: { color: 'rgba(136,135,128,0.1)' }, border: { display: false } } } }
+});
+</script>
